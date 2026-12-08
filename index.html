@@ -221,6 +221,15 @@ body.lhide .lrow:not(.peek) .mn > div:not(.bwrap){filter:blur(6px);user-select:n
 .qres p{margin:4px 0 0;color:var(--mute)}
 .qbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .qbtns .btn{justify-content:center;padding:12px}
+.qwrite{display:flex;gap:8px;margin-top:12px}
+.qwrite input{flex:1;min-width:0;font-family:var(--mono);font-size:20px;font-weight:700;padding:12px 14px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.qwrite input:focus{outline:none;border-color:var(--gold)}
+.qwrite input.ok{border-color:var(--green);background:var(--green-bg)}
+.qwrite input.bad{border-color:var(--red);background:#f6d9d6}
+[data-theme=dark] .qwrite input.bad{background:#3a1512}
+.qfb{margin-top:10px;padding:10px 14px;border-radius:8px;font-size:14px;background:var(--card);border:1px solid var(--line)}
+.qfb b{font-family:var(--mono);font-size:17px}
+.qkind{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-left:6px}
 /* opening RESTRICTED warning */
 .gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at center,rgba(42,51,32,.92),rgba(10,13,8,.97));backdrop-filter:blur(3px);transition:opacity .25s}
 .gate.hide{opacity:0;pointer-events:none}
@@ -358,6 +367,8 @@ body.gated{overflow:hidden}
       <div id="qsetup">
         <div class="secthead"><h2>Choose quiz</h2></div>
         <div class="qscopes" id="qscopes"></div>
+        <div class="controls"><span class="also">Level:</span><div class="seg" id="qlvl"><button data-l="normal">Normal</button><button class="on" data-l="hard">Hard</button></div></div>
+        <div class="also" id="qlvlnote" style="margin:-4px 4px 8px">Trick options: spelling mistakes, wrong capital/small letters, look-alike abbreviations, and write-the-answer questions.</div>
         <div class="controls"><span class="also">Questions:</span><div class="seg" id="qlen"><button class="on" data-n="10">10</button><button data-n="20">20</button><button data-n="50">50</button></div></div>
         <button class="btn big" id="qstart">Start quiz</button>
       </div>
@@ -677,18 +688,100 @@ function browse(){
   $("qscopes").onclick=ev=>{ const b=ev.target.closest(".qscope"); if(b&&!b.disabled){ scope=b.dataset.s; renderScopes(); } };
   document.querySelectorAll("#qlen button").forEach(b=>b.onclick=()=>{ qlen=+b.dataset.n; document.querySelectorAll("#qlen button").forEach(x=>x.classList.toggle("on",x===b)); });
   const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
   const meanTxt=e=>e.t.split(/\s*;\s*/).join(" / ");
+  let level="hard";
+  document.querySelectorAll("#qlvl button").forEach(b=>b.onclick=()=>{ level=b.dataset.l; document.querySelectorAll("#qlvl button").forEach(x=>x.classList.toggle("on",x===b)); $("qlvlnote").hidden=level!=="hard"; });
+
+  // ---- trick generators ----
+  function lev(a,b){ if(Math.abs(a.length-b.length)>2) return 9; const m=a.length,n=b.length; let prev=Array.from({length:n+1},(_,j)=>j);
+    for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur; } return prev[n]; }
+  const COMMON={liaison:"liason",maintenance:"maintainance",lieutenant:"leiutenant",sergeant:"sargeant",reconnaissance:"reconnaisance",personnel:"personal",
+    commissioned:"commisioned",accommodation:"accomodation",battalion:"batallion",regiment:"regiment",equipment:"equipement",embarkation:"embarcation",
+    artillery:"artilary",cavalry:"calvary",colonel:"colonol",general:"genaral",brigadier:"brigedier",lieutenant:"lieutenent",commander:"comander",
+    command:"comand",committee:"commitee",communication:"comunication",communications:"comunications",occurrence:"occurence",separate:"seperate",
+    necessary:"neccessary",guarantee:"guarentee",administration:"adminstration",intelligence:"inteligence",assistant:"assistent",
+    independent:"independant",permanent:"permanant",ammunition:"ammunation",engineer:"engineeer",signal:"signel",infantry:"infentry",
+    headquarters:"headquaters",quartermaster:"quatermaster",squadron:"squardon",aircraft:"aircarft",surveillance:"surveilance",
+    officer:"oficer",directorate:"directorat",department:"departmant",establishment:"establisment",exercise:"excercise",
+    transmission:"transmision",operational:"operatinal",requirement:"requirment",requirements:"requirments",training:"trainning",
+    appointment:"appointmant",auxiliary:"auxillary",category:"catagory",schedule:"schedual",strategic:"stratigic",tactical:"tacticle",
+    vehicle:"vehical",weapon:"weopon",medical:"medicle",military:"millitary",national:"nationel",commanding:"comanding",
+    coordination:"cordination",coordinator:"cordinator",procurement:"procurment",responsibility:"responsiblity",ordnance:"ordinance",
+    controller:"controler",control:"controll",centre:"center",defence:"defense",programme:"program",manoeuvre:"maneuver"};
+  const SUBS=[["Officer","Office"],["Commanding","Commander"],["Command","Control"],["Department","Directorate"],["Centre","Center"],["Section","Squadron"],
+    ["Staff","Station"],["Training","Trial"],["Brigade","Battalion"],["Division","Directorate"],["Regiment","Regimental"],["Service","Support"],
+    ["General","Garrison"],["Equipment","Establishment"],["Operations","Operational"],["Assistant","Additional"],["Deputy","Director"],
+    ["Air","Area"],["Force","Forward"],["Army","Area"],["Naval","National"],["School","Station"],["Unit","Units"],["Group","Ground"],
+    ["Intelligence","Information"],["Engineer","Engineering"],["Medical","Mechanical"],["Signal","Signals"],["Supply","Supplies"],["Report","Return"]];
+  const VOW={a:"e",e:"a",i:"e",o:"u",u:"o"};
+  function misWord(w){
+    const lw=w.toLowerCase(), cap=s=>w[0]===w[0].toUpperCase()?s[0].toUpperCase()+s.slice(1):s;
+    const opts=[];
+    if(COMMON[lw] && COMMON[lw]!==lw) opts.push(cap(COMMON[lw]));
+    const dbl=[...w.matchAll(/([a-z])\1/g)]; if(dbl.length){ const m=pick(dbl); opts.push(w.slice(0,m.index)+w.slice(m.index+1)); }
+    const ins=[]; for(let i=2;i<w.length-1;i++) if(/[bcdfglmnprst]/.test(w[i]) && /[aeiou]/.test(w[i-1]) && w[i+1]!==w[i]) ins.push(i);
+    if(ins.length){ const i=pick(ins); opts.push(w.slice(0,i+1)+w[i]+w.slice(i+1)); }
+    const sw=[]; for(let i=1;i<w.length-2;i++) if(w[i]!==w[i+1] && /[a-z]/.test(w[i]+w[i+1])) sw.push(i);
+    if(sw.length){ const i=pick(sw); opts.push(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2)); }
+    const vw=[]; for(let i=1;i<w.length-1;i++) if(VOW[w[i]]) vw.push(i);
+    if(vw.length){ const i=pick(vw); opts.push(w.slice(0,i)+VOW[w[i]]+w.slice(i+1)); }
+    if(/ie/.test(w)) opts.push(w.replace("ie","ei")); else if(/ei/.test(w)) opts.push(w.replace("ei","ie"));
+    const good=opts.filter(o=>o!==w); if(!good.length) return null;
+    if(COMMON[lw] && good[0]!==w && Math.random()<.7) return good[0];
+    const nonSwap=good.filter(o=>!(o.length===w.length && [...o].filter((c,i)=>c!==w[i]).length===2 && [...o].sort().join("")===[...w].sort().join("")));
+    return pick(nonSwap.length?nonSwap:good);
+  }
+  function misspell(t){ const ws=t.split(/(\s+|\/|\(|\)|-)/), idx=ws.map((w,i)=>/^[A-Za-z]{5,}$/.test(w)?i:-1).filter(i=>i>=0);
+    for(const i of shuffle(idx)){ const m=misWord(ws[i]); if(m){ const c=ws.slice(); c[i]=m; return c.join(""); } } return null; }
+  function wordSub(t){ const cand=SUBS.flatMap(([a,b])=>[[a,b],[b,a]]).filter(([a])=>new RegExp("\\b"+a+"\\b").test(t));
+    if(cand.length && Math.random()<.75){ const [a,b]=pick(cand); return t.replace(new RegExp("\\b"+a+"\\b"),b); }
+    const ws=t.split(" "); if(ws.length<2) return null; const L=ws.length-1;
+    const w=ws[L]; if(w.length<4 || /(University|Bangladesh|Dhaka|Chattogram)/.test(w)) return null;
+    if(/ies$/.test(w)) ws[L]=w.slice(0,-3)+"y"; else if(/[^aeiou]y$/.test(w)) ws[L]=w.slice(0,-1)+"ies";
+    else if(/[^su]s$/.test(w)) ws[L]=w.slice(0,-1); else if(/[a-rt-z]$/.test(w) && !/(al|ic|cal)$/.test(w)) ws[L]=w+"s"; else return null;
+    return ws.join(" "); }
+  function caseVars(a){ const v=new Set([a.toUpperCase(),a.toLowerCase(),
+      a.split(/(\s+)/).map(w=>w?w[0].toUpperCase()+w.slice(1).toLowerCase():w).join("")]);
+    v.delete(a); return shuffle([...v]); }
+  function letterVar(a){ const L=[...a]; const pos=L.map((c,i)=>/[A-Za-z]/.test(c)?i:-1).filter(i=>i>=0); if(pos.length<2) return null;
+    const k=Math.floor(Math.random()*4);
+    if(k===0){ const ps=pos.filter(i=>/[A-Za-z]/.test(L[i+1]||"")&&L[i]!==L[i+1]); if(ps.length){ const i=pick(ps); [L[i],L[i+1]]=[L[i+1],L[i]]; return L.join(""); } }
+    if(k===1 && pos.length>=3){ const i=pick(pos.slice(1)); L.splice(i,1); return L.join(""); }
+    if(k===2){ const i=pick(pos); L.splice(i,0,L[i]); return L.join(""); }
+    const LOOK={b:"d",d:"b",m:"n",n:"m",i:"l",l:"i",c:"k",k:"c",g:"q",v:"w",w:"v",s:"z",t:"f",p:"b",o:"a",u:"v",r:"n",e:"a",a:"e",h:"n",f:"t",q:"g",z:"s",j:"i",x:"k",y:"v"};
+    const i=pick(pos), c=L[i], up=c===c.toUpperCase(), r=LOOK[c.toLowerCase()]||"e"; L[i]=up?r.toUpperCase():r; return L.join(""); }
+  function similar(e){ // real entries that look like e (abbr within 1-2 edits, or full form sharing words)
+    const A=e.a.toLowerCase(), tw=new Set(e.tt.split(" ").filter(w=>w.length>3)), out=[];
+    for(const x of E){ if(x===e) continue; const d=lev(A,x.a.toLowerCase()); const sh=x.tt.split(" ").filter(w=>tw.has(w)).length;
+      const sc=(d<=1?3:d===2?2:0)+(sh?Math.min(sh,2):0)+(x.x===e.x?.5:0); if(sc>=2) out.push([sc+Math.random(),x]); }
+    return out.sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+  }
+
   function makeQ(k){
-    const e=BYKEY.get(k), dir=Math.random()<.5?"a2f":"f2a";
+    const e=BYKEY.get(k);
     const sameA=new Set(E.filter(x=>x.a===e.a).map(meanTxt)), sameT=new Set(E.filter(x=>x.tt===e.tt).map(x=>x.a));
-    const ans=dir==="a2f"?meanTxt(e):e.a, seen=new Set([ans]);
-    const pref=shuffle(E.filter(x=>x.x===e.x)), rest=shuffle(E.slice(0,400).concat(E.slice(-400)));
-    const opts=[ans];
-    for(const x of pref.concat(rest)){ if(opts.length>=4) break;
-      const v=dir==="a2f"?meanTxt(x):x.a; if(seen.has(v)) continue;
-      if(dir==="a2f" ? sameA.has(v) : sameT.has(v)) continue;
-      seen.add(v); opts.push(v); }
-    return {k,e,dir,ans,opts:shuffle(opts)};
+    let kind = level==="hard" ? pick(["a2f","a2f","a2f","f2a","f2a","f2a","write","write","spell","spell"]) : (Math.random()<.5?"a2f":"f2a");
+    const full=meanTxt(e);
+    const core=v=>v.toLowerCase().replace(/\([^)]*\)/g,"").replace(/[^a-z0-9]+/g,""), fullCore=core(full);
+    const okA=v=>!sameA.has(v) && core(v)!==fullCore, okT=v=>!sameT.has(v);
+    if(kind==="write") return {k,e,kind,ans:e.a};
+    let ans, cands=[];
+    if(kind==="spell"){ ans=full; for(let i=0;i<14&&cands.length<6;i++){ const v=i%3===2?wordSub(full):misspell(full); if(v) cands.push(v); }
+      if(new Set(cands.filter(okA)).size<3) kind="a2f"; }
+    if(kind==="a2f"){ ans=full; cands=[];
+      if(level==="hard"){ const m=misspell(full); if(m) cands.push(m); const w=wordSub(full); if(w&&Math.random()<.6) cands.push(w);
+        cands.push(...similar(e).slice(0,8).map(meanTxt)); }
+    }
+    if(kind==="f2a"){ ans=e.a; cands=[];
+      if(level==="hard"){ const cv=caseVars(e.a); if(cv.length) cands.push(cv[0]); const lv=letterVar(e.a); if(lv) cands.push(lv);
+        if(Math.random()<.5 && cv[1]) cands.push(cv[1]); cands.push(...similar(e).slice(0,8).map(x=>x.a)); }
+    }
+    const fill=shuffle(E.filter(x=>x.x===e.x)).slice(0,40).concat(shuffle(E.slice()).slice(0,40));
+    cands.push(...fill.map(x=>kind==="f2a"?x.a:meanTxt(x)));
+    const seen=new Set([ans]), opts=[ans];
+    for(const v of cands){ if(opts.length>=4) break; if(!v||seen.has(v)) continue; if(kind==="f2a"?!okT(v):!okA(v)) continue; seen.add(v); opts.push(v); }
+    return {k,e,kind,ans,opts:shuffle(opts)};
   }
   function startQuiz(keys){
     const ks=shuffle(keys.slice()).slice(0, scope==="today"&&!keys.retry ? Math.max(qlen,keys.length) : qlen);
@@ -696,14 +789,30 @@ function browse(){
     $("qsetup").hidden=true; $("qrun").hidden=false; renderQ();
   }
   $("qstart").onclick=()=>{ const p=pools[scope](); if(p.length) startQuiz(p); };
+  const LBL={a2f:"What does this stand for?",f2a:"Choose the correct abbreviation",spell:"Choose the correctly written full form",write:"Write the abbreviation — exact capital/small letters"};
   function renderQ(){
     if(Q.i>=Q.list.length) return renderRes();
-    const q=Q.list[Q.i], a2f=q.dir==="a2f";
+    const q=Q.list[Q.i], showAbbr=q.kind==="a2f"||q.kind==="spell", monoOpt=q.kind==="f2a";
     $("qrun").innerHTML=`<div class="qhead"><span>Q ${Q.i+1} / ${Q.list.length}</span><span>Score ${Q.score}</span><button class="btn ghost" id="qquit">Quit</button></div>
-      <div class="card qcard"><div class="ql">${a2f?"What does this stand for?":"Abbreviation for"}</div><div class="qq${a2f?" mono":""}">${esc(a2f?q.e.a:meanTxt(q.e))}</div><div style="margin-top:8px">${badge(q.e.x)}</div></div>
-      <div class="qopts">${q.opts.map((o,i)=>`<button class="qopt${a2f?"":" mono"}" data-i="${i}">${esc(o)}</button>`).join("")}</div><div id="qnext"></div>`;
+      <div class="card qcard"><div class="ql">${LBL[q.kind]}</div><div class="qq${showAbbr?" mono":""}">${esc(showAbbr?q.e.a:meanTxt(q.e))}</div><div style="margin-top:8px">${badge(q.e.x)}</div></div>
+      ${q.kind==="write"
+        ? `<form class="qwrite" id="qform" autocomplete="off"><input id="qin" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type abbreviation"><button class="btn" id="qchk">Check</button></form>`
+        : `<div class="qopts">${q.opts.map((o,i)=>`<button class="qopt${monoOpt?" mono":""}" data-i="${i}">${esc(o)}</button>`).join("")}</div>`}
+      <div id="qnext"></div>`;
     Q.answered=false; window.scrollTo({top:$("pL").offsetTop-10});
+    if(q.kind==="write") setTimeout(()=>$("qin")&&$("qin").focus(),60);
   }
+  const normA=v=>v.trim().replace(/\s+/g," ").replace(/\s*\/\s*/g,"/");
+  function checkWrite(){
+    const q=Q.list[Q.i], v=normA($("qin").value); if(!v) return;
+    const accept=new Set(); for(const x of E.filter(x=>x.tt===q.e.tt)){ accept.add(normA(x.a)); if(/\/\s/.test(x.a)) x.a.split(/\/\s+/).forEach(p=>accept.add(normA(p))); }
+    const ok=accept.has(v), caseOnly=!ok && [...accept].some(a=>a.toLowerCase()===v.toLowerCase());
+    Q.answered=true; $("qin").disabled=true; $("qchk").disabled=true; $("qin").classList.add(ok?"ok":"bad");
+    if(ok) Q.score++; else Q.wrong.push(q.k);
+    $("qnext").innerHTML=`<div class="qfb">${ok?"✓ Correct":(caseOnly?"✗ Capital/small letters wrong.":"✗ Wrong.")+` Correct: <b>${esc(q.e.a)}</b>`}</div><button class="btn big" id="qnx">${Q.i+1<Q.list.length?"Next ›":"See result"}</button>`;
+    $("qin").blur();
+  }
+  $("qrun").addEventListener("submit",ev=>{ ev.preventDefault(); if(!Q.answered) checkWrite(); });
   $("qrun").addEventListener("click",ev=>{
     if(ev.target.id==="qquit"){ $("qrun").hidden=true; $("qsetup").hidden=false; renderScopes(); return; }
     if(ev.target.id==="qnx"){ Q.i++; renderQ(); return; }
