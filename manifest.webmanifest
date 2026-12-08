@@ -1,6 +1,6 @@
 {
- "name": "JSSDM 2022 Abbreviation Finder",
- "short_name": "JSSDM Abbr",
+ "name": "Mil Abbr Finder",
+ "short_name": "Mil Abbr",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
