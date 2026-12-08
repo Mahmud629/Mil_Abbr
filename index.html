@@ -728,7 +728,7 @@ function browse(){
 
 // opening warning (shown every time the app opens)
 $("gateOk").onclick=()=>{ $("gate").classList.add("hide"); document.body.classList.remove("gated");
-  setTimeout(()=>$("gate").remove(),300); const t=store.get("jssdm_tab","pS"), f=$(t).querySelector("input[type=text],textarea"); if(f) f.focus(); };
+  setTimeout(()=>$("gate").remove(),300); if(document.activeElement) document.activeElement.blur(); };
 
 // init
 $("t3").value=store.get("jssdm_t3",""); $("t4").value=store.get("jssdm_t4","");
