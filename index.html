@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="theme-color" content="#2a3320">
 <meta name="description" content="JSSDM 2022 abbreviation finder">
 <link rel="manifest" href="manifest.webmanifest">
@@ -145,6 +145,29 @@ footer{max-width:1040px;margin:0 auto;padding:0 20px 34px;color:var(--mute);font
   .hero h1{font-size:19px}
   .hero:after{display:none}
 }
+/* best match label */
+.featured .tag{display:inline-block;font-family:var(--head);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+#best .featured{margin-top:12px}
+/* keyboard open (mobile): hide header/tabs/footer, keep search box + best match in view */
+body.kb .restricted{position:sticky;top:0;z-index:7;padding:3px 0;font-size:10px}
+body.kb .hero,body.kb .tabs,body.kb .credit{display:none}
+body.kb{padding-bottom:0}
+body.kb main{margin-top:0;padding-top:8px}
+body.kb .pane{margin-top:0}
+body.kb .searchbox{margin-top:4px!important;position:sticky;top:26px;z-index:6;background:var(--card)}
+body.kb .searchbox input{font-size:19px;padding:8px 0}
+body.kb #best .featured{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:12px 14px 12px 22px;margin-top:10px}
+body.kb #best .featured .big{font-size:26px;padding-left:0}
+body.kb #best .featured .eq{display:none}
+body.kb #best .featured .mean{font-size:16px;flex:1 1 100%;order:3}
+body.kb #best .featured .mean small{margin-top:4px}
+body.kb #best .featured .btn{margin-left:auto;padding:6px 10px}
+body.kb .controls{margin:8px 2px;gap:6px;flex-wrap:nowrap;overflow-x:auto}
+body.kb .seg button{padding:5px 8px;font-size:11px;white-space:nowrap}
+body.kb .seg,body.kb .sel{flex:none}
+body.kb .sel{padding:5px 8px;font-size:12px}
+body.kb .secthead{margin:12px 4px 6px}
+body.kb textarea,body.kb .out{min-height:140px}
 </style>
 </head>
 <body>
@@ -172,6 +195,7 @@ footer{max-width:1040px;margin:0 auto;padding:0 20px 34px;color:var(--mute);font
       <span id="kbdhint"></span>
       <button class="clear" id="qclear" aria-label="Clear"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
+    <div id="best"></div>
     <div class="controls">
       <div class="seg" id="mode">
         <button class="on" data-m="both">Both ways</button><button data-m="abbr">Abbr → Full</button><button data-m="full">Full → Abbr</button>
@@ -297,21 +321,25 @@ let lastTop=null, recTimer;
 function search(reset){
   const q=$("q").value.trim(), f=$("annex").value; $("qclear").classList.toggle("show",!!q); $("kbdhint").style.display=q?"none":"";
   if(reset!==false){LIMIT.a=20;LIMIT.f=20;}
-  if(!q){ $("results").innerHTML=welcome(); lastTop=null; return; }
+  if(!q){ $("results").innerHTML=welcome(); $("best").innerHTML=""; lastTop=null; return; }
   const A = MODE!=="full" ? findAbbr(q,f) : [], F = MODE!=="abbr" ? findFull(q,f) : [];
   const exactA=A.filter(e=>e.ta===norm(q)||e.ca===compact(q)), exactF=F.filter(e=>e.tt===norm(q)||e.tt.split(/\s*[;/,]\s*/).includes(norm(q)));
   let html="";
-  const feat = exactA[0]||exactF[0];
-  lastTop = feat || A[0] || F[0] || null;
+  const exact = exactA[0]||exactF[0];
+  const feat = exact || A[0] || F[0] || null;
+  lastTop = feat;
+  let best="";
   if(feat){
-    const others = (exactA[0]?exactA:exactF).slice(1,4);
-    html+=`<div class="card featured"><div class="big">${esc(feat.a)}</div><div class="eq">=</div><div class="mean">${meanHTML(feat,[])}<small>${badge(feat.x)}${others.length?` &nbsp;Also: ${others.map(o=>esc(exactA[0]?o.t:o.a)).join(" · ")}`:""}</small></div>
+    const others = exact ? (exactA[0]?exactA:exactF).slice(1,4) : [];
+    best=`<div class="card featured"><div class="big">${esc(feat.a)}</div><div class="eq">=</div><div class="mean"><span class="tag">${exact?"Exact match":"Best match"}</span>${meanHTML(feat,[])}<small>${badge(feat.x)}${others.length?` &nbsp;Also: ${others.map(o=>esc(exactA[0]?o.t:o.a)).join(" · ")}`:""}</small></div>
       <button class="btn" data-c="${esc(feat.a)}" onclick="copy(this.dataset.c)">${copyIcon}Copy ${esc(feat.a)}</button></div>`;
   }
   const qw=[q], tw=norm(q).split(" ");
-  if(MODE!=="full") html+=section("Abbreviation matches",A,"a",qw,[]);
-  if(MODE!=="abbr") html+=section("Meaning matches",F,"f",[],tw);
+  const notFeat = list => list.filter(e=>e!==feat);
+  if(MODE!=="full") html+=section("Abbreviation matches",notFeat(A),"a",qw,[]);
+  if(MODE!=="abbr") html+=section("Meaning matches",notFeat(F),"f",[],tw);
   if(!A.length && !F.length) html=`<div class="card empty" style="margin-top:14px"><b>Not in JSSDM</b></div>`;
+  $("best").innerHTML=best;
   $("results").innerHTML=html;
   clearTimeout(recTimer); recTimer=setTimeout(()=>{ if(q.length>1 && (A.length||F.length)){ const r=store.get("jssdm_recent",[]).filter(x=>x.toLowerCase()!==q.toLowerCase()); r.unshift(q); store.set("jssdm_recent",r.slice(0,8)); } },1500);
 }
@@ -448,6 +476,26 @@ function browse(){
   $("bcount").textContent=`${list.length} abbreviations starting with ${LET==="#"?"a number or symbol":LET}`;
   $("blist").innerHTML=list.length?list.map(e=>rowHTML(e,[],[])).join(""):'<div class="empty">None</div>';
 }
+
+// ---------- keyboard-open layout (mobile) ----------
+(function(){
+  const vv=window.visualViewport, H=()=>vv?vv.height:window.innerHeight;
+  let base=H(), baseW=window.innerWidth;
+  const typing=()=>{const a=document.activeElement; return !!a && (a.tagName==="TEXTAREA" || (a.tagName==="INPUT" && a.type==="text"));};
+  function check(){
+    if(window.innerWidth!==baseW){ baseW=window.innerWidth; base=H(); }   // rotation
+    const h=H(); if(!typing()) base=Math.max(base,h);
+    const on = typing() && h < base*0.78;
+    if(on!==document.body.classList.contains("kb")){
+      document.body.classList.toggle("kb",on);
+      if(on && document.activeElement===$("q")) window.scrollTo(0,0);
+    }
+  }
+  if(vv) vv.addEventListener("resize",check);
+  window.addEventListener("resize",check);
+  document.addEventListener("focusin",()=>setTimeout(check,350));
+  document.addEventListener("focusout",()=>setTimeout(check,100));
+})();
 
 // init
 $("t3").value=store.get("jssdm_t3",""); $("t4").value=store.get("jssdm_t4","");
