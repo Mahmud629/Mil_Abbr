@@ -146,7 +146,8 @@ footer{max-width:1040px;margin:0 auto;padding:0 20px 34px;color:var(--mute);font
   .row .copy{display:none}
   .featured{flex-direction:column;align-items:flex-start;gap:6px}
   .featured .eq{display:none}
-  .tab{min-width:0;flex-direction:column;gap:3px;font-size:10px;padding:8px 4px}
+  .tab{min-width:0;flex-direction:column;gap:3px;font-size:9.5px;padding:8px 2px;letter-spacing:.04em;white-space:normal;text-align:center;line-height:1.15}
+  .tabs{gap:3px;padding:5px}
   .ttl{width:min(230px,100%)}
   .hero .wrap{gap:12px}
   .logo{width:52px;height:52px}
@@ -181,6 +182,45 @@ body.kb .seg,body.kb .sel{flex:none}
 body.kb .sel{padding:5px 8px;font-size:12px}
 body.kb .secthead{margin:12px 4px 6px}
 body.kb textarea,body.kb .out{min-height:140px}
+/* learn / quiz */
+.lstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 2px 0}
+.lstats .stat{min-width:0;padding:10px 12px}
+.lstats .stat b{font-size:22px}
+.prog{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 2px 0}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--gold));border-radius:4px;transition:width .3s}
+.lrow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 14px;border-top:1px dashed var(--line);cursor:pointer}
+.lrow:first-child{border-top:0}
+.lrow .tick{width:30px;height:30px;border-radius:6px;border:2px solid var(--navy-2);display:grid;place-items:center;color:transparent;background:transparent;flex:none}
+.lrow.done .tick{background:var(--green);border-color:var(--green);color:#fff}
+.lrow.done .ab{text-decoration:line-through;text-decoration-color:rgba(63,122,46,.5)}
+.lrow .mn{color:var(--ink)}
+.lrow .mn .badge{display:inline-block;margin-top:5px}
+body.lhide .lrow:not(.peek) .mn > div:not(.bwrap){filter:blur(6px);user-select:none}
+.btn.big{width:100%;justify-content:center;padding:14px;font-size:14px;margin-top:6px}
+.qscopes{display:grid;gap:10px}
+.qscope{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:12px 14px;box-shadow:var(--shadow)}
+.qscope b{display:block;font-family:var(--head);font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);font-size:15px}
+.qscope span{color:var(--mute);font-size:12px}
+.qscope .n{margin-left:auto;font-family:var(--mono);font-weight:700;font-size:18px;color:var(--navy)}
+.qscope.on{border-color:var(--gold);background:var(--navy-3)}
+.qscope:disabled{opacity:.45}
+.qhead{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 8px;font-family:var(--mono);font-size:13px;color:var(--mute)}
+.qcard{padding:22px 18px;text-align:center}
+.qcard .ql{font-family:var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-size:12px}
+.qcard .qq{font-size:20px;font-weight:700;margin-top:8px;word-break:break-word}
+.qcard .qq.mono{font-family:var(--mono);font-size:34px;color:var(--navy)}
+.qopts{display:grid;gap:10px;margin-top:12px}
+.qopt{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:13px 14px;text-align:left;font-size:15px;box-shadow:var(--shadow)}
+.qopt.mono{font-family:var(--mono);font-weight:700;font-size:18px}
+.qopt.ok{border-color:var(--green);background:var(--green-bg)}
+.qopt.bad{border-color:var(--red);background:#f6d9d6}
+[data-theme=dark] .qopt.bad{background:#3a1512}
+.qopt:disabled{cursor:default}
+.qres{padding:24px 18px;text-align:center}
+.qres .sc{font-family:var(--mono);font-size:46px;font-weight:700;color:var(--navy)}
+.qres p{margin:4px 0 0;color:var(--mute)}
+.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.qbtns .btn{justify-content:center;padding:12px}
 /* opening RESTRICTED warning */
 .gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at center,rgba(42,51,32,.92),rgba(10,13,8,.97));backdrop-filter:blur(3px);transition:opacity .25s}
 .gate.hide{opacity:0;pointer-events:none}
@@ -240,6 +280,7 @@ body.gated{overflow:hidden}
     <button class="tab" data-p="pC"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h11M4 12h7M4 17h11"/><path d="m16 10 4 4-4 4"/></svg><span>Text → Abbr</span></button>
     <button class="tab" data-p="pE"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h7M4 12h11M4 17h7"/><path d="m20 10-4 4 4 4"/></svg><span>Abbr → Text</span></button>
     <button class="tab" data-p="pB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Browse A–Z</span></button>
+    <button class="tab" data-p="pL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="M6 10.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-5.5"/></svg><span>Learn / Quiz</span></button>
   </nav>
 
   <!-- SEARCH -->
@@ -298,6 +339,30 @@ body.gated{overflow:hidden}
     </div>
     <div class="controls"><select class="sel" id="bannex"></select><span class="also" id="bcount"></span></div>
     <div class="card list" id="blist"></div>
+  </section>
+
+  <!-- LEARN / QUIZ -->
+  <section class="pane" id="pL">
+    <div class="controls"><div class="seg" id="lmode"><button class="on" data-v="learn">Daily learn</button><button data-v="quiz">Quiz</button></div></div>
+    <div id="vLearn">
+      <div class="lstats" id="lstats"></div>
+      <div class="secthead"><h2 id="ltitle">Today's 10</h2><span id="lsub"></span></div>
+      <div class="controls" style="margin-top:0"><label class="sw"><input type="checkbox" id="lhide"><i></i>Hide meanings (tap card to reveal)</label></div>
+      <div class="card list" id="llist"></div>
+      <div id="lmore"></div>
+      <div class="secthead"><h2>Learnt so far</h2><span id="lcount"></span></div>
+      <div class="controls" style="margin-top:0"><button class="btn ghost" id="lshow">Show list</button></div>
+      <div class="card list" id="lall" hidden></div>
+    </div>
+    <div id="vQuiz" hidden>
+      <div id="qsetup">
+        <div class="secthead"><h2>Choose quiz</h2></div>
+        <div class="qscopes" id="qscopes"></div>
+        <div class="controls"><span class="also">Questions:</span><div class="seg" id="qlen"><button class="on" data-n="10">10</button><button data-n="20">20</button><button data-n="50">50</button></div></div>
+        <button class="btn big" id="qstart">Start quiz</button>
+      </div>
+      <div id="qrun" hidden></div>
+    </div>
   </section>
 </main>
 <div class="credit">Developed by <b>Capt Asif Mahmud, Sigs</b></div>
@@ -492,7 +557,7 @@ $("t3").addEventListener("input",s3);
 ["o_caps","o_plural","o_d","o_forms"].forEach(id=>$(id).addEventListener("change",s3));
 $("cp3").onclick=()=>copy($("o3").dataset.plain||"","abbreviated text");
 $("cl3").onclick=()=>{$("t3").value="";off3.clear();s3();$("t3").focus()};
-$("smp3").onclick=()=>{$("t3").value="After the launch of BS-1, each service established an independent VSAT network to meet its own operational requirement. Direct cross-service communication over the satellite channel is presently not possible. The Board of Officers recommended that the Signal Brigade Headquarters procure additional equipment for the Contingency plan.";off3.clear();s3();};
+$("smp3").onclick=()=>{$("t3").value="The Brigade Headquarters will conduct a field training exercise next month. All units are to submit their requirement of transport and communication equipment to the Staff Officer by Monday. The Commanding Officer will brief the Board of Officers on the training programme and the contingency plan.";off3.clear();s3();};
 
 // ---------- expand ----------
 const AMAP=new Map();
@@ -550,6 +615,115 @@ function browse(){
   window.addEventListener("resize",check);
   document.addEventListener("focusin",()=>setTimeout(check,350));
   document.addEventListener("focusout",()=>setTimeout(check,100));
+})();
+
+// ---------- learn / quiz ----------
+(function(){
+  const DAILY=10, today=()=>new Date().toLocaleDateString("en-CA");
+  const key=e=>e.a+"|"+e.t, BYKEY=new Map(E.map(e=>[key(e),e]));
+  const learnt=new Set(store.get("jssdm_learnt",[]).filter(k=>BYKEY.has(k)));
+  const saveL=()=>store.set("jssdm_learnt",[...learnt]);
+  // fixed personal study order: general/ranks/multiple first, then institutions & units, country letters last
+  let seed=store.get("jssdm_seed",0); if(!seed){ seed=1+Math.floor(Math.random()*2147483646); store.set("jssdm_seed",seed); }
+  let st=seed; const rnd=()=>(st=st*48271%2147483647)/2147483647;
+  const tier=x=>x==="D"?2:("EFGH".includes(x)?1:0);
+  const ORDER=E.map(e=>[tier(e.x),rnd(),e]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>key(x[2]));
+  function nextUnlearnt(n,skip){ const out=[]; for(const k of ORDER){ if(out.length>=n) break; if(!learnt.has(k)&&!skip.has(k)) out.push(k);} return out; }
+  let day=store.get("jssdm_day",null);
+  if(!day || day.date!==today()){
+    const carry=(day&&day.keys||[]).filter(k=>BYKEY.has(k)&&!learnt.has(k)).slice(0,DAILY);
+    day={date:today(),keys:carry.concat(nextUnlearnt(DAILY-carry.length,new Set(carry)))};
+    store.set("jssdm_day",day);
+  }
+  let streak=store.get("jssdm_streak",{last:"",n:0});
+  function markStreak(){ const t=today(); if(streak.last===t) return;
+    const y=new Date(); y.setDate(y.getDate()-1); const ys=y.toLocaleDateString("en-CA");
+    streak={last:t,n:streak.last===ys?streak.n+1:1}; store.set("jssdm_streak",streak); }
+  const curStreak=()=>{ const y=new Date(); y.setDate(y.getDate()-1); return (streak.last===today()||streak.last===y.toLocaleDateString("en-CA"))?streak.n:0; };
+  const tickSVG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function lrow(k){ const e=BYKEY.get(k); return `<div class="lrow${learnt.has(k)?" done":""}" data-lk="${esc(k)}"><button class="tick" aria-label="Mark learnt">${tickSVG}</button><div><div class="ab">${esc(e.a)}</div><div class="mn">${meanHTML(e,[])}<div class="bwrap">${badge(e.x)}</div></div></div></div>`; }
+  function renderLearn(){
+    const done=day.keys.filter(k=>learnt.has(k)).length, total=E.length, pct=Math.round(learnt.size/total*1000)/10;
+    $("lstats").innerHTML=`<div class="stat"><b>${done}/${day.keys.length}</b><span>today</span></div><div class="stat"><b>${learnt.size}</b><span>learnt</span></div><div class="stat"><b>${curStreak()}</b><span>day streak</span></div>`+
+      `<div class="prog" style="grid-column:1/-1"><i style="width:${Math.max(pct,0.5)}%"></i></div><span class="also" style="grid-column:1/-1">${pct}% of whole book (${total.toLocaleString()} abbreviations)</span>`;
+    $("lsub").textContent=done===day.keys.length&&day.keys.length?"all done ✓":"tick when learnt";
+    $("llist").innerHTML=day.keys.length?day.keys.map(lrow).join(""):'<div class="empty"><b>Whole book learnt!</b></div>';
+    $("lmore").innerHTML=(done===day.keys.length && day.keys.length && nextUnlearnt(1,new Set(day.keys)).length)?`<button class="btn big" id="lplus">Learn 10 more today</button>`:"";
+    $("lcount").textContent=learnt.size+" abbreviations";
+    if(!$("lall").hidden) renderAll();
+  }
+  function renderAll(){ const ks=[...learnt].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"}));
+    $("lall").innerHTML=ks.length?ks.map(lrow).join(""):'<div class="empty">Nothing yet — tick today\'s abbreviations as you learn them.</div>'; }
+  $("pL").addEventListener("click",ev=>{
+    if(ev.target.id==="lplus"){ day.keys=day.keys.concat(nextUnlearnt(DAILY,new Set(day.keys))); store.set("jssdm_day",day); renderLearn(); return; }
+    const r=ev.target.closest(".lrow"); if(!r) return;
+    if(!ev.target.closest(".tick") && document.body.classList.contains("lhide")){ r.classList.toggle("peek"); return; }
+    const k=r.dataset.lk; learnt.has(k)?learnt.delete(k):learnt.add(k); saveL();
+    if(day.keys.length && day.keys.every(x=>learnt.has(x))){ markStreak(); if(day.keys.includes(k)&&learnt.has(k)) toast("Today's set complete ✓"); }
+    renderLearn();
+  });
+  $("lhide").onchange=()=>document.body.classList.toggle("lhide",$("lhide").checked);
+  $("lshow").onclick=()=>{ const h=!$("lall").hidden; $("lall").hidden=h; $("lshow").textContent=h?"Show list":"Hide list"; if(!h) renderAll(); };
+  document.querySelectorAll("#lmode button").forEach(b=>b.onclick=()=>{ document.querySelectorAll("#lmode button").forEach(x=>x.classList.toggle("on",x===b));
+    const q=b.dataset.v==="quiz"; $("vLearn").hidden=q; $("vQuiz").hidden=!q; if(q){ renderScopes(); $("qsetup").hidden=false; $("qrun").hidden=true; } else renderLearn(); });
+
+  // ---- quiz ----
+  let scope="today", qlen=10, Q=null;
+  const pools={today:()=>day.keys.slice(), learnt:()=>[...learnt], book:()=>ORDER.slice()};
+  const scopeInfo=[["today","Today's abbreviations","the "+DAILY+" in today's set"],["learnt","Learnt so far","everything you have ticked"],["book","Whole book","all JSSDM 2022 abbreviations"]];
+  function renderScopes(){
+    $("qscopes").innerHTML=scopeInfo.map(([id,t,d])=>{ const n=pools[id]().length; return `<button class="qscope${scope===id?" on":""}" data-s="${id}" ${n?"":"disabled"}><div><b>${t}</b><span>${d}</span></div><div class="n">${n.toLocaleString()}</div></button>`; }).join("");
+  }
+  $("qscopes").onclick=ev=>{ const b=ev.target.closest(".qscope"); if(b&&!b.disabled){ scope=b.dataset.s; renderScopes(); } };
+  document.querySelectorAll("#qlen button").forEach(b=>b.onclick=()=>{ qlen=+b.dataset.n; document.querySelectorAll("#qlen button").forEach(x=>x.classList.toggle("on",x===b)); });
+  const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+  const meanTxt=e=>e.t.split(/\s*;\s*/).join(" / ");
+  function makeQ(k){
+    const e=BYKEY.get(k), dir=Math.random()<.5?"a2f":"f2a";
+    const sameA=new Set(E.filter(x=>x.a===e.a).map(meanTxt)), sameT=new Set(E.filter(x=>x.tt===e.tt).map(x=>x.a));
+    const ans=dir==="a2f"?meanTxt(e):e.a, seen=new Set([ans]);
+    const pref=shuffle(E.filter(x=>x.x===e.x)), rest=shuffle(E.slice(0,400).concat(E.slice(-400)));
+    const opts=[ans];
+    for(const x of pref.concat(rest)){ if(opts.length>=4) break;
+      const v=dir==="a2f"?meanTxt(x):x.a; if(seen.has(v)) continue;
+      if(dir==="a2f" ? sameA.has(v) : sameT.has(v)) continue;
+      seen.add(v); opts.push(v); }
+    return {k,e,dir,ans,opts:shuffle(opts)};
+  }
+  function startQuiz(keys){
+    const ks=shuffle(keys.slice()).slice(0, scope==="today"&&!keys.retry ? Math.max(qlen,keys.length) : qlen);
+    Q={list:ks.map(makeQ),i:0,score:0,wrong:[],answered:false};
+    $("qsetup").hidden=true; $("qrun").hidden=false; renderQ();
+  }
+  $("qstart").onclick=()=>{ const p=pools[scope](); if(p.length) startQuiz(p); };
+  function renderQ(){
+    if(Q.i>=Q.list.length) return renderRes();
+    const q=Q.list[Q.i], a2f=q.dir==="a2f";
+    $("qrun").innerHTML=`<div class="qhead"><span>Q ${Q.i+1} / ${Q.list.length}</span><span>Score ${Q.score}</span><button class="btn ghost" id="qquit">Quit</button></div>
+      <div class="card qcard"><div class="ql">${a2f?"What does this stand for?":"Abbreviation for"}</div><div class="qq${a2f?" mono":""}">${esc(a2f?q.e.a:meanTxt(q.e))}</div><div style="margin-top:8px">${badge(q.e.x)}</div></div>
+      <div class="qopts">${q.opts.map((o,i)=>`<button class="qopt${a2f?"":" mono"}" data-i="${i}">${esc(o)}</button>`).join("")}</div><div id="qnext"></div>`;
+    Q.answered=false; window.scrollTo({top:$("pL").offsetTop-10});
+  }
+  $("qrun").addEventListener("click",ev=>{
+    if(ev.target.id==="qquit"){ $("qrun").hidden=true; $("qsetup").hidden=false; renderScopes(); return; }
+    if(ev.target.id==="qnx"){ Q.i++; renderQ(); return; }
+    if(ev.target.id==="qretry"){ const w=Q.wrong.slice(); w.retry=true; startQuiz(w); return; }
+    if(ev.target.id==="qnew"){ $("qrun").hidden=true; $("qsetup").hidden=false; renderScopes(); return; }
+    const b=ev.target.closest(".qopt"); if(!b||Q.answered) return;
+    Q.answered=true; const q=Q.list[Q.i], ok=q.opts[+b.dataset.i]===q.ans;
+    document.querySelectorAll(".qopt").forEach(x=>{ x.disabled=true; if(q.opts[+x.dataset.i]===q.ans) x.classList.add("ok"); });
+    if(ok) Q.score++; else { b.classList.add("bad"); Q.wrong.push(q.k); }
+    $("qnext").innerHTML=`<button class="btn big" id="qnx">${Q.i+1<Q.list.length?"Next ›":"See result"}</button>`;
+  });
+  function renderRes(){
+    const n=Q.list.length, pct=Math.round(Q.score/n*100);
+    const msg=pct===100?"Excellent — full marks!":pct>=80?"Very good":pct>=50?"Keep practising":"Revise and try again";
+    const hist=store.get("jssdm_qhist",[]); hist.unshift({d:today(),s:scope,sc:Q.score,n}); store.set("jssdm_qhist",hist.slice(0,30));
+    $("qrun").innerHTML=`<div class="card qres"><div class="ql" style="font-family:var(--head);letter-spacing:.12em;color:var(--gold);text-transform:uppercase;font-size:12px">${scopeInfo.find(x=>x[0]===scope)[1]}</div><div class="sc">${Q.score}/${n}</div><p><b>${pct}%</b> · ${msg}</p></div>
+      <div class="qbtns">${Q.wrong.length?'<button class="btn" id="qretry">Retry mistakes</button>':""}<button class="btn ghost" id="qnew" ${Q.wrong.length?"":'style="grid-column:1/-1"'}>New quiz</button></div>
+      ${Q.wrong.length?`<div class="secthead"><h2>Mistakes</h2><span>${Q.wrong.length}</span></div><div class="card list">${[...new Set(Q.wrong)].map(k=>rowHTML(BYKEY.get(k),[],[])).join("")}</div>`:""}`;
+  }
+  renderLearn();
 })();
 
 // opening warning (shown every time the app opens)
